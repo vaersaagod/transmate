@@ -6,6 +6,7 @@ use Craft;
 use craft\console\Controller;
 
 use craft\elements\Entry;
+use DeepL\DeepLClient;
 use DeepL\GlossaryEntries;
 use vaersaagod\transmate\models\DeepLSettings;
 use vaersaagod\transmate\TransMate;
@@ -58,7 +59,7 @@ class DeeplGlossaryController extends Controller
         }
         
         $deeplConfig = new DeepLSettings($deeplConfig);
-        $translator = new \DeepL\Translator($deeplConfig->apiKey);
+        $translator = new DeepLClient($deeplConfig->apiKey);
         
         $glossaries = $translator->listGlossaries();
         
@@ -86,7 +87,7 @@ class DeeplGlossaryController extends Controller
         }
         
         $deeplConfig = new DeepLSettings($deeplConfig);
-        $translator = new \DeepL\Translator($deeplConfig->apiKey);
+        $translator = new DeepLClient($deeplConfig->apiKey);
         
         $translator->deleteGlossary($this->glossaryId);
         return ExitCode::OK;
@@ -102,7 +103,7 @@ class DeeplGlossaryController extends Controller
         }
         
         $deeplConfig = new DeepLSettings($deeplConfig);
-        $translator = new \DeepL\Translator($deeplConfig->apiKey);
+        $translator = new DeepLClient($deeplConfig->apiKey);
         
         $glossaries = $translator->listGlossaries();
         Craft::dd($glossaries);

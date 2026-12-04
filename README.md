@@ -67,12 +67,16 @@ return [
 ],
 ```
 
-- **DeepL** — `options` is passed straight through to the DeepL API, so you can set
-  things like formality, a `context`, or the model (e.g.
-  `'options' => ['model' => 'prefer_quality_optimized']`). `glossaries` maps
+- **DeepL**: `options` is passed on to the DeepL API, so you can set things like the
+  formality, a `context`, or the model (e.g.
+  `'options' => ['model_type' => 'prefer_quality_optimized', 'formality' => 'prefer_more']`).
+  The keys are the [text translation options](https://github.com/DeepL/deepl-php/blob/main/src/TranslateTextOptions.php)
+  of the DeepL PHP library; unknown keys are ignored, with a warning in the log. Values
+  are sent as given, so use lower case (`prefer_more`, not `More`), and `'0'`, `'1'` or
+  `'nonewlines'` for `split_sentences`. `glossaries` maps
   `sourceLang → targetLang → glossaryId` (create glossaries with the console command
   below).
-- **OpenAI** — `engine` is the chat model, and `timeout` is how many seconds to wait
+- **OpenAI**: `engine` is the chat model, and `timeout` is how many seconds to wait
   for a response before giving up. The `temperature` setting is deprecated and
   ignored, since current OpenAI reasoning models don't accept it.
 

@@ -34,7 +34,13 @@ class PlainTextProcessor extends Model implements ProcessorInterface
         if ($this->originalValue === null) {
             return;
         }
-        
+
+        // Nothing to translate, and the DeepL SDK throws on empty text
+        if (trim($this->originalValue) === '') {
+            $this->setTranslatedValue($this->originalValue);
+            return;
+        }
+
         $this->setTranslatedValue($translator->translate($this->originalValue));
     }
 }

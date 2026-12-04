@@ -2,8 +2,11 @@
 
 namespace vaersaagod\transmate\translators;
 
+use Craft;
 use craft\helpers\StringHelper;
 
+use DeepL\DeepLClient;
+use DeepL\TranslateTextOptions;
 use vaersaagod\transmate\models\DeepLSettings;
 
 class DeepLTranslator extends BaseTranslator
@@ -23,16 +26,36 @@ class DeepLTranslator extends BaseTranslator
         'en' => 'en-US'
     ];
     
+    /**
+     * @param array|null $settings
+     */
     public function __construct(?array $settings=null)
     {
-        $this->config = new DeepLSettings($settings);
+        $config = new DeepLSettings($settings);
+
+        // The DeepL SDK throws on option keys it doesn't know, so drop those with a warning instead
+        $knownKeys = (new \ReflectionClass(TranslateTextOptions::class))->getConstants();
+        foreach (array_keys($config->options) as $key) {
+            if (!in_array($key, $knownKeys, true)) {
+                Craft::warning("Ignoring unknown DeepL option \"$key\" in translatorConfig.deepl.options.", __METHOD__);
+                unset($config->options[$key]);
+            }
+        }
+
+        $this->config = $config;
     }
 
+    /**
+     * @param string $content
+     * @param array $params
+     * @return mixed
+     * @throws \DeepL\DeepLException
+     */
     public function translate(string $content, array $params = []): mixed
     {
         [$sourceLang, $targetLang, $options] = $this->prepare(StringHelper::isHtml($content));
 
-        $translator = new \DeepL\Translator($this->config->apiKey);
+        $translator = new DeepLClient($this->config->apiKey);
         $result = $translator->translateText($content, $sourceLang, $targetLang, $options);
 
         return $result->text;
@@ -45,6 +68,7 @@ class DeepLTranslator extends BaseTranslator
      * @param array $contents
      * @param array $params
      * @return array
+     * @throws \DeepL\DeepLException
      */
     public function translateMany(array $contents, array $params = []): array
     {
@@ -65,7 +89,7 @@ class DeepLTranslator extends BaseTranslator
 
         [$sourceLang, $targetLang, $options] = $this->prepare($containsHtml);
 
-        $translator = new \DeepL\Translator($this->config->apiKey);
+        $translator = new DeepLClient($this->config->apiKey);
         $results = $translator->translateText($values, $sourceLang, $targetLang, $options);
 
         $out = [];
@@ -87,7 +111,7 @@ class DeepLTranslator extends BaseTranslator
         $options = $this->config->options;
 
         if (isset($options['context'])) {
-            $options['context'] = \Craft::$app->getView()->renderString($options['context']);
+            $options['context'] = Craft::$app->getView()->renderString($options['context']);
         }
 
         if (!isset($options['tag_handling']) && $containsHtml) {

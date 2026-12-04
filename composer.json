@@ -7,7 +7,7 @@
         "php": "^8.2.0",
         "craftcms/cms": "^5.9.0",
         "openai-php/client": "^0.21",
-        "deeplcom/deepl-php": "^v1.10.1"
+        "deepl/deepl-php": "^2.0"
     },
     "require-dev": {
 
