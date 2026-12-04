@@ -1,5 +1,14 @@
 # TransMate Changelog
 
+## 1.4.0 - 2026-12-05
+### Changed
+- Changed the DeepL library requirement from `deeplcom/deepl-php` `^1.10.1` to `deepl/deepl-php` `^2.0`, as the old package name is abandoned.
+- Changed the DeepL translator to ignore unknown keys in `translatorConfig.deepl.options`, logging a warning, since the DeepL library now throws an exception on them. Values are now sent to DeepL as given, so `formality` must be lower case (e.g. `prefer_more`), and `split_sentences` must be `'0'`, `'1'` or `'nonewlines'` (`'on'` and `'off'` are no longer accepted).
+
+### Fixed
+- Fixed the DeepL model example in the README, which used `model` instead of `model_type` and had no effect.
+
+
 ## 1.3.1 - 2026-11-19
 ### Changed
 - Changed queue job, it now exits if the element or from/to sites is `null`.
